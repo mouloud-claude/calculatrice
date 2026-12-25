@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Calculatrice">
+<title>Ma calculatrice</title>
+<meta name="claude:search" content="Calculatrice de poche plein écran pour téléphone, avec grands boutons ronds, pourcentage, changement de signe et historique des derniers calculs. Fond sombre avec touches orange, dans le style d'une calculatrice d'iPhone.">
+<link rel="apple-touch-icon" href="icone.png">
+<style>
+:root{color-scheme:dark;--bg:#0d0d0e;--key:#2b2b2e;--fn:#a5a5a8;--op:#ff8a00;--ink:#fff}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,"SF Pro Display",Inter,Arial,sans-serif;display:flex;flex-direction:column;padding:env(safe-area-inset-top) 14px calc(env(safe-area-inset-bottom) + 14px);user-select:none;overflow:hidden}
+header{display:flex;justify-content:space-between;align-items:center;padding:10px 4px;font-size:13px;color:#8a8a8e}
+header button{background:none;border:0;color:var(--op);font-size:15px;padding:8px}
+#hist{flex:1;overflow-y:auto;text-align:right;color:#8a8a8e;font-size:17px;padding:4px 6px;display:flex;flex-direction:column;justify-content:flex-end;gap:4px}
+#expr{text-align:right;color:#a5a5a8;font-size:22px;min-height:30px;padding:0 6px;overflow-wrap:anywhere}
+#out{text-align:right;font-size:clamp(48px,18vw,88px);font-weight:300;line-height:1.05;padding:0 6px 14px;overflow-wrap:anywhere}
+#keys{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+#keys button{aspect-ratio:1;border:0;border-radius:50%;font-size:clamp(26px,8vw,36px);background:var(--key);color:var(--ink);font-family:inherit}
+#keys button:active{filter:brightness(1.4)}
+#keys .f{background:var(--fn);color:#000}
+#keys .o{background:var(--op)}
+#keys .o.on{background:#fff;color:var(--op)}
+#keys .z{grid-column:span 2;aspect-ratio:auto;border-radius:999px;text-align:left;padding-left:12%}
+footer{text-align:center;font-size:13px;color:#5d5d61;padding-top:10px}
+</style></head><body>
+<header><span>Ma calculatrice</span><button id="clr">Effacer l'historique</button></header>
+<div id="hist"></div>
+<div id="expr"></div>
+<div id="out">0</div>
+<div id="keys"></div>
+<footer>par Mouloud</footer>
+<script>
+{
+const K=[['AC','f'],['±','f'],['%','f'],['÷','o'],['7'],['8'],['9'],['×','o'],['4'],['5'],['6'],['−','o'],['1'],['2'],['3'],['+','o'],['0','z'],[','],['=','o']];
+const keys=document.getElementById('keys'),out=document.getElementById('out'),ex=document.getElementById('expr'),hi=document.getElementById('hist');
+keys.innerHTML=K.map(([k,c])=>`<button class="${c||''}" data-k="${k}">${k}</button>`).join('');
+let cur='0',acc=null,op=null,fresh=false,hist=[];
+try{hist=JSON.parse(localStorage.getItem('calc-hist')||'[]')}catch(e){}
+const fmt=n=>{if(!isFinite(n))return'Erreur';let s=String(+n.toPrecision(12));return s.replace('.',',')};
+const num=s=>parseFloat(s.replace(',','.'));
+const calc=(a,b,o)=>o==='+'?a+b:o==='−'?a-b:o==='×'?a*b:b===0?NaN:a/b;
+function show(){out.textContent=cur;ex.textContent=acc!==null&&op?fmt(acc)+' '+op:'';
+ document.querySelectorAll('.o').forEach(b=>b.classList.toggle('on',b.dataset.k===op&&fresh));
+ keys.querySelector('[data-k="AC"]').textContent=cur!=='0'&&!fresh?'C':'AC';
+ hi.innerHTML='';hist.slice(-8).forEach(h=>{const d=document.createElement('div');d.textContent=h;hi.appendChild(d)})}
+function save(){try{localStorage.setItem('calc-hist',JSON.stringify(hist.slice(-30)))}catch(e){}}
+function press(k){
+ if(/^\d$/.test(k)){if(fresh||cur==='0'||cur==='Erreur'){cur=k;fresh=false}else if(cur.replace(/[^\d]/g,'').length<12)cur+=k}
+ else if(k===','){if(fresh||cur==='Erreur'){cur='0,';fresh=false}else if(!cur.includes(','))cur+=','}
+ else if(k==='AC'||k==='C'){if(k==='C'||(cur!=='0'&&!fresh)){cur='0'}else{cur='0';acc=null;op=null}fresh=false}
+ else if(k==='±'){if(cur!=='0')cur=cur.startsWith('-')?cur.slice(1):'-'+cur}
+ else if(k==='%'){cur=fmt(acc!==null&&(op==='+'||op==='−')?acc*num(cur)/100:num(cur)/100)}
+ else if(k==='='){if(op&&acc!==null){const b=num(cur),r=calc(acc,b,op);hist.push(fmt(acc)+' '+op+' '+fmt(b)+' = '+fmt(r));save();cur=fmt(r);acc=null;op=null;fresh=true}}
+ else{if(op&&acc!==null&&!fresh){acc=calc(acc,num(cur),op);cur=fmt(acc)}else acc=num(cur);op=k;fresh=true}
+ show()}
+keys.addEventListener('click',e=>{const b=e.target.closest('button');if(b)press(b.textContent)});
+document.getElementById('clr').addEventListener('click',()=>{hist=[];save();show()});
+addEventListener('keydown',e=>{const m={'*':'×','/':'÷','-':'−','+':'+','Enter':'=','=':'=','.':',',',':',','%':'%','Escape':'AC','Backspace':'C'};const k=/^\d$/.test(e.key)?e.key:m[e.key];if(k)press(k==='C'&&(cur==='0'||fresh)?'AC':k)});
+show();
+}
+</script></body></html>
