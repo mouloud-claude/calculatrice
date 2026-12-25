@@ -8,13 +8,14 @@
 <title>Ma calculatrice</title>
 <link rel="apple-touch-icon" href="icone-ubuntu.png">
 <style>
-:root{color-scheme:dark;--bg:#0d0d0e;--card:#1c1c1e;--line:#2c2c2e;--key:#2b2b2e;--fn:#a5a5a8;--op:#ff8a00;--ink:#fff;--mut:#8a8a8e;--ok:#34c759;--bad:#ff453a;--blue:#0a84ff}
+:root{--w:100vw;color-scheme:dark;--bg:#0d0d0e;--card:#1c1c1e;--line:#2c2c2e;--key:#2b2b2e;--fn:#a5a5a8;--op:#ff8a00;--ink:#fff;--mut:#8a8a8e;--ok:#34c759;--bad:#ff453a;--blue:#0a84ff}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 html,body{height:100%;margin:0}
 body{background:var(--bg);color:var(--ink);font-family:-apple-system,"SF Pro Display",Inter,Arial,sans-serif;display:flex;flex-direction:column;overflow:hidden}
-main{flex:1;position:relative;overflow:hidden;padding-top:env(safe-area-inset-top)}
+main{flex:1;position:relative;overflow:hidden}
 section{position:absolute;inset:env(safe-area-inset-top) 0 0 0;display:none;flex-direction:column;padding:0 14px}
 section.on{display:flex}
+section.scroll>*{flex-shrink:0}
 section.scroll{overflow-y:auto;-webkit-overflow-scrolling:touch;padding-bottom:24px}
 header{display:flex;justify-content:space-between;align-items:center;padding:10px 4px;font-size:13px;color:var(--mut);flex-shrink:0}
 header button{background:none;border:0;color:var(--op);font-size:15px;padding:8px}
@@ -23,14 +24,14 @@ h1{font-size:30px;margin:6px 4px 4px;font-weight:700}
 /* calculatrice */
 #hist{flex:1;overflow-y:auto;text-align:right;color:var(--mut);font-size:17px;padding:4px 6px;display:flex;flex-direction:column;justify-content:flex-end;gap:4px}
 #expr{text-align:right;color:var(--fn);font-size:22px;min-height:30px;padding:0 6px;overflow-wrap:anywhere}
-#out{text-align:right;font-size:clamp(48px,17vw,84px);font-weight:300;line-height:1.05;padding:0 6px 12px;overflow-wrap:anywhere}
-#keys{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:11px;padding-bottom:10px}
-#keys button{aspect-ratio:1;border:0;border-radius:50%;font-size:clamp(24px,7.5vw,34px);background:var(--key);color:var(--ink);font-family:inherit}
+#out{text-align:right;font-size:clamp(44px,15vw,80px);font-weight:300;line-height:1.05;padding:0 6px 12px;overflow-wrap:anywhere}
+#keys{--k:min(calc((var(--w) - 61px)/4),calc((100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 300px)/5));display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-rows:var(--k);gap:11px;padding-bottom:12px;flex-shrink:0}
+#keys button{width:var(--k);height:var(--k);justify-self:center;border:0;border-radius:50%;font-size:calc(var(--k)*.4);background:var(--key);color:var(--ink);font-family:inherit}
 #keys button:active{filter:brightness(1.4)}
 #keys .f{background:var(--fn);color:#000}
 #keys .o{background:var(--op)}
 #keys .o.on{background:#fff;color:var(--op)}
-#keys .z{grid-column:span 2;aspect-ratio:auto;border-radius:999px;text-align:left;padding-left:12%}
+#keys .z{grid-column:span 2;width:100%;border-radius:999px;text-align:left;padding-left:calc(var(--k)*.38)}
 /* formulaires */
 .card{background:var(--card);border-radius:14px;margin-bottom:14px;overflow:hidden}
 .card h2{font-size:13px;font-weight:600;color:var(--mut);text-transform:uppercase;letter-spacing:.04em;margin:0;padding:12px 16px 6px}
@@ -61,16 +62,32 @@ th:first-child,td:first-child{text-align:center}
 .bmi{font-size:56px;font-weight:300;text-align:center;padding:10px 0 0}
 .bmicat{text-align:center;font-size:18px;font-weight:600;padding:2px 0 14px}
 /* barre d'onglets */
-nav{display:flex;background:rgba(22,22,24,.96);border-top:1px solid var(--line);padding:6px 4px calc(env(safe-area-inset-bottom) + 4px);flex-shrink:0}
+nav{display:flex;background:rgba(22,22,24,.96);border-top:1px solid var(--line);padding:6px 4px max(env(safe-area-inset-bottom),6px);flex-shrink:0}
 nav button{flex:1;background:none;border:0;color:var(--mut);font:inherit;font-size:10px;display:flex;flex-direction:column;align-items:center;gap:3px;padding:2px 0}
 nav button svg{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 nav button.on{color:var(--op)}
-footer{text-align:center;font-size:12px;color:#5d5d61;padding:6px 0 2px;flex-shrink:0}
+.sig{text-align:center;font-size:12px;color:#5d5d61;margin:4px 0 8px}
+/* bande IMC */
+.band{position:relative;margin:0 18px 6px;height:14px;border-radius:7px;background:linear-gradient(90deg,var(--op) 0%,var(--op) 14%,var(--ok) 14%,var(--ok) 40%,var(--op) 40%,var(--op) 60%,var(--bad) 60%,var(--bad) 100%)}
+.band i{position:absolute;top:-7px;width:4px;height:28px;margin-left:-2px;background:#fff;border-radius:2px;box-shadow:0 0 0 2px #000;transition:left .3s}
+.bandlab{position:relative;height:16px;margin:4px 18px 16px;font-size:11px;color:var(--mut)}
+.bandlab span{position:absolute;transform:translateX(-50%)}
+/* iPad : compact / grand écran */
+#mode{display:none;position:fixed;top:calc(env(safe-area-inset-top) + 8px);right:12px;z-index:5;width:38px;height:38px;border-radius:50%;border:0;background:#2c2c2e;color:var(--op);padding:9px}
+#mode svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+html.tab #mode{display:block}
+html.tab.compact{--w:520px}
+html.tab.compact main,html.tab.compact nav{width:100%;max-width:520px;margin:0 auto}
+html.tab.compact body{background:#000}
+html.tab.grand section.scroll.on{display:block;column-count:2;column-gap:16px;padding-left:24px;padding-right:24px}
+html.tab.grand section.scroll .card{break-inside:avoid;display:block}
+html.tab.grand section.scroll h1,html.tab.grand section.scroll .sub,html.tab.grand section.scroll .sig{column-span:all}
 </style></head><body>
+<button id="mode" aria-label="Compact ou grand écran"><svg viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-7 7M10 20H4v-6M4 20l7-7"/></svg></button>
 <main>
 
 <section id="t-calc" class="on">
- <header><span>Ma calculatrice</span><button id="clr">Effacer l'historique</button></header>
+ <header><span>Ma calculatrice · par Mouloud</span><button id="clr">Effacer l'historique</button></header>
  <div id="hist"></div><div id="expr"></div><div id="out">0</div><div id="keys"></div>
 </section>
 
@@ -99,7 +116,7 @@ footer{text-align:center;font-size:12px;color:#5d5d61;padding:6px 0 2px;flex-shr
  <div class="card"><h2>Évolution de l'épargne</h2><div class="chart" id="chart"></div><div class="axis" id="axis"></div>
   <div class="leg"><span><b style="background:var(--blue)"></b>Total investi</span><span><b style="background:var(--op)"></b>Intérêts</span></div></div>
  <div class="card"><h2>Année par année</h2><table><thead><tr><th>Année</th><th>Versement/mois</th><th>Investi</th><th>Solde</th></tr></thead><tbody id="tab"></tbody></table></div>
-</section>
+<p class="sig">par Mouloud</p></section>
 
 <section id="t-gain" class="scroll">
  <h1>Gain en capital</h1><p class="sub">Règles canadiennes, calcul simplifié.</p>
@@ -125,7 +142,7 @@ footer{text-align:center;font-size:12px;color:#5d5d61;padding:6px 0 2px;flex-shr
   <div class="row big"><label>Gain projeté</label><span class="v" id="pn"></span></div>
  </div>
  <p class="note">Estimation seulement : à valider avec les règles fiscales en vigueur.</p>
-</section>
+<p class="sig">par Mouloud</p></section>
 
 <section id="t-conv" class="scroll">
  <h1>Conversion</h1><p class="sub">Poids, longueur et température.</p>
@@ -137,7 +154,7 @@ footer{text-align:center;font-size:12px;color:#5d5d61;padding:6px 0 2px;flex-shr
   <div class="row big"><label>Résultat</label><span class="v" id="c_out"></span></div>
  </div>
  <p class="note" id="c_inv"></p>
-</section>
+<p class="sig">par Mouloud</p></section>
 
 <section id="t-imc" class="scroll">
  <h1>IMC</h1><p class="sub">Indice de masse corporelle, catégories de l'OMS pour les adultes.</p>
@@ -147,9 +164,11 @@ footer{text-align:center;font-size:12px;color:#5d5d61;padding:6px 0 2px;flex-shr
   <div class="row"><label id="i_tl">Taille (cm)</label><input data-k="i_t" inputmode="decimal" value="175"></div>
   <div class="row" id="r_po"><label>Pouces</label><input data-k="i_po" inputmode="decimal" value="0"></div>
  </div>
- <div class="card"><div class="bmi" id="i_val"></div><div class="bmicat" id="i_cat"></div></div>
+ <div class="card"><div class="bmi" id="i_val"></div><div class="bmicat" id="i_cat"></div>
+  <div class="band"><i id="i_mark"></i></div>
+  <div class="bandlab"><span style="left:14%">18,5</span><span style="left:40%">25</span><span style="left:60%">30</span></div></div>
  <p class="note">Moins de 18,5 : poids insuffisant · 18,5 à 24,9 : normal · 25 à 29,9 : surpoids · 30 et plus : obésité.</p>
-</section>
+<p class="sig">par Mouloud</p></section>
 
 </main>
 <nav id="nav">
@@ -159,7 +178,6 @@ footer{text-align:center;font-size:12px;color:#5d5d61;padding:6px 0 2px;flex-shr
  <button data-t="t-conv"><svg viewBox="0 0 24 24"><path d="M4 8h14l-3-3M20 16H6l3 3"/></svg>Conversion</button>
  <button data-t="t-imc"><svg viewBox="0 0 24 24"><circle cx="12" cy="5" r="2.2"/><path d="M12 8v7M7 10h10M9.5 21l2.5-6 2.5 6"/></svg>IMC</button>
 </nav>
-<footer>par Mouloud</footer>
 <script>
 {
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
@@ -235,7 +253,7 @@ function conv(){
  if(ty!==lastType){const u=Object.keys(U[ty]),o=u.map(x=>`<option>${x}</option>`).join('');de.innerHTML=o;ve.innerHTML=o;
   de.value=store('calc-c_de_'+ty)||u[0];ve.value=store('calc-c_vers_'+ty)||u[1];lastType=ty}
  store('calc-c_de_'+ty,de.value);store('calc-c_vers_'+ty,ve.value);
- const x=val('c_val'),r=conv1(x,de.value,ve.value,ty),f=n=>(+n.toPrecision(10)).toLocaleString('fr-CA',{maximumFractionDigits:4});
+ const x=val('c_val'),r=conv1(x,de.value,ve.value,ty),f=n=>(+n.toPrecision(10)).toLocaleString('fr-CA',{maximumFractionDigits:2});
  $('#c_out').textContent=isFinite(r)?f(r)+' '+ve.value:'—';
  const ri=conv1(x,ve.value,de.value,ty);$('#c_inv').textContent=isFinite(ri)?`Sens inverse : ${f(x)} ${ve.value} = ${f(ri)} ${de.value}`:''}
 $('#c_de').addEventListener('change',upd);$('#c_vers').addEventListener('change',upd);
@@ -245,12 +263,19 @@ function imc(){
  $('#i_pl').textContent=imp?'Poids (lb)':'Poids (kg)';$('#i_tl').textContent=imp?'Taille (pieds)':'Taille (cm)';
  const p=val('i_p'),t=val('i_t'),po=val('i_po')||0;
  const kg=imp?p*.45359237:p,m=imp?(t*12+po)*.0254:t/100,b=kg/(m*m);
- if(!isFinite(b)||b<=0){$('#i_val').textContent='—';$('#i_cat').textContent='Vérifie les valeurs entrées.';return}
+ if(!isFinite(b)||b<=0){$('#i_val').textContent='—';$('#i_cat').textContent='Vérifie les valeurs entrées.';$('#i_mark').style.left='0%';return}
  $('#i_val').textContent=b.toFixed(1).replace('.',',');
  const [c,col]=b<18.5?['Poids insuffisant','var(--op)']:b<25?['Poids normal','var(--ok)']:b<30?['Surpoids','var(--op)']:b<35?['Obésité, classe I','var(--bad)']:b<40?['Obésité, classe II','var(--bad)']:['Obésité, classe III','var(--bad)'];
- $('#i_cat').textContent=c;$('#i_cat').style.color=col;$('#i_val').style.color=col}
+ $('#i_cat').textContent=c;$('#i_cat').style.color=col;$('#i_val').style.color=col;
+ $('#i_mark').style.left=Math.max(0,Math.min(100,(b-15)/25*100))+'%'}
 function upd(){fin();gain();conv();imc()}
 upd();
+/* iPad : bouton compact / grand écran */
+{const H=document.documentElement,big=()=>Math.min(screen.width,screen.height)>=700;
+ const setM=m=>{H.classList.remove('compact','grand');H.classList.add(m);store('calc-mode',m);
+  $('#mode').innerHTML=m==='grand'?'<svg viewBox="0 0 24 24"><path d="M4 14h6v6M3 21l7-7M20 10h-6V4M21 3l-7 7"/></svg>':'<svg viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-7 7M10 20H4v-6M4 20l7-7"/></svg>'};
+ if(big()){H.classList.add('tab');setM(store('calc-mode')||'compact')}
+ $('#mode').addEventListener('click',()=>setM(H.classList.contains('grand')?'compact':'grand'))}
 const t0=store('calc-tab');if(t0&&$('#'+t0))tab(t0);
 }
 </script></body></html>
