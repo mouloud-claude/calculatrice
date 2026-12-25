@@ -6,48 +6,181 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Calculatrice">
 <title>Ma calculatrice</title>
-<meta name="claude:search" content="Calculatrice de poche plein écran pour téléphone, avec grands boutons ronds, pourcentage, changement de signe et historique des derniers calculs. Fond sombre avec touches orange, dans le style d'une calculatrice d'iPhone.">
-<link rel="apple-touch-icon" href="icone.png">
+<link rel="apple-touch-icon" href="icone-ubuntu.png">
 <style>
-:root{color-scheme:dark;--bg:#0d0d0e;--key:#2b2b2e;--fn:#a5a5a8;--op:#ff8a00;--ink:#fff}
+:root{color-scheme:dark;--bg:#0d0d0e;--card:#1c1c1e;--line:#2c2c2e;--key:#2b2b2e;--fn:#a5a5a8;--op:#ff8a00;--ink:#fff;--mut:#8a8a8e;--ok:#34c759;--bad:#ff453a;--blue:#0a84ff}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
-html,body{height:100%}
-body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,"SF Pro Display",Inter,Arial,sans-serif;display:flex;flex-direction:column;padding:env(safe-area-inset-top) 14px calc(env(safe-area-inset-bottom) + 14px);user-select:none;overflow:hidden}
-header{display:flex;justify-content:space-between;align-items:center;padding:10px 4px;font-size:13px;color:#8a8a8e}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font-family:-apple-system,"SF Pro Display",Inter,Arial,sans-serif;display:flex;flex-direction:column;overflow:hidden}
+main{flex:1;position:relative;overflow:hidden;padding-top:env(safe-area-inset-top)}
+section{position:absolute;inset:env(safe-area-inset-top) 0 0 0;display:none;flex-direction:column;padding:0 14px}
+section.on{display:flex}
+section.scroll{overflow-y:auto;-webkit-overflow-scrolling:touch;padding-bottom:24px}
+header{display:flex;justify-content:space-between;align-items:center;padding:10px 4px;font-size:13px;color:var(--mut);flex-shrink:0}
 header button{background:none;border:0;color:var(--op);font-size:15px;padding:8px}
-#hist{flex:1;overflow-y:auto;text-align:right;color:#8a8a8e;font-size:17px;padding:4px 6px;display:flex;flex-direction:column;justify-content:flex-end;gap:4px}
-#expr{text-align:right;color:#a5a5a8;font-size:22px;min-height:30px;padding:0 6px;overflow-wrap:anywhere}
-#out{text-align:right;font-size:clamp(48px,18vw,88px);font-weight:300;line-height:1.05;padding:0 6px 14px;overflow-wrap:anywhere}
-#keys{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
-#keys button{aspect-ratio:1;border:0;border-radius:50%;font-size:clamp(26px,8vw,36px);background:var(--key);color:var(--ink);font-family:inherit}
+h1{font-size:30px;margin:6px 4px 4px;font-weight:700}
+.sub{color:var(--mut);font-size:13px;margin:0 4px 14px}
+/* calculatrice */
+#hist{flex:1;overflow-y:auto;text-align:right;color:var(--mut);font-size:17px;padding:4px 6px;display:flex;flex-direction:column;justify-content:flex-end;gap:4px}
+#expr{text-align:right;color:var(--fn);font-size:22px;min-height:30px;padding:0 6px;overflow-wrap:anywhere}
+#out{text-align:right;font-size:clamp(48px,17vw,84px);font-weight:300;line-height:1.05;padding:0 6px 12px;overflow-wrap:anywhere}
+#keys{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:11px;padding-bottom:10px}
+#keys button{aspect-ratio:1;border:0;border-radius:50%;font-size:clamp(24px,7.5vw,34px);background:var(--key);color:var(--ink);font-family:inherit}
 #keys button:active{filter:brightness(1.4)}
 #keys .f{background:var(--fn);color:#000}
 #keys .o{background:var(--op)}
 #keys .o.on{background:#fff;color:var(--op)}
 #keys .z{grid-column:span 2;aspect-ratio:auto;border-radius:999px;text-align:left;padding-left:12%}
-footer{text-align:center;font-size:13px;color:#5d5d61;padding-top:10px}
+/* formulaires */
+.card{background:var(--card);border-radius:14px;margin-bottom:14px;overflow:hidden}
+.card h2{font-size:13px;font-weight:600;color:var(--mut);text-transform:uppercase;letter-spacing:.04em;margin:0;padding:12px 16px 6px}
+.row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:11px 16px;border-top:1px solid var(--line);font-size:16px}
+.card h2+.row{border-top:0}
+.row label{flex:1;color:#e5e5ea}
+.row input,.row select{width:46%;background:#2c2c2e;border:0;border-radius:9px;color:var(--op);font:inherit;font-weight:600;text-align:right;padding:8px 10px}
+.row select{text-align-last:right}
+.row .v{font-weight:600;text-align:right}
+.row.big .v{font-size:24px;color:var(--op)}
+.row.net .v{color:var(--ok);font-size:20px}
+.row.dim{opacity:.35;pointer-events:none}
+.seg{display:flex;background:#2c2c2e;border-radius:9px;padding:2px;width:46%}
+.seg button{flex:1;border:0;background:none;color:var(--mut);font:inherit;font-size:14px;padding:6px 0;border-radius:7px}
+.seg button.on{background:#636366;color:#fff}
+.note{color:var(--mut);font-size:12px;margin:-6px 6px 14px}
+.chart{display:flex;align-items:flex-end;gap:4px;height:150px;padding:10px 16px 4px}
+.chart div{flex:1;display:flex;flex-direction:column-reverse;border-radius:4px 4px 0 0;overflow:hidden}
+.chart i{display:block}
+.axis{display:flex;gap:4px;padding:0 16px 10px;font-size:10px;color:var(--mut)}
+.axis span{flex:1;text-align:center}
+.leg{display:flex;gap:16px;padding:0 16px 12px;font-size:12px;color:var(--mut)}
+.leg b{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px;vertical-align:-1px}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th{color:var(--mut);font-weight:600;text-align:right;padding:8px 10px;border-bottom:1px solid var(--line)}
+td{text-align:right;padding:7px 10px;border-bottom:1px solid #222}
+th:first-child,td:first-child{text-align:center}
+.bmi{font-size:56px;font-weight:300;text-align:center;padding:10px 0 0}
+.bmicat{text-align:center;font-size:18px;font-weight:600;padding:2px 0 14px}
+/* barre d'onglets */
+nav{display:flex;background:rgba(22,22,24,.96);border-top:1px solid var(--line);padding:6px 4px calc(env(safe-area-inset-bottom) + 4px);flex-shrink:0}
+nav button{flex:1;background:none;border:0;color:var(--mut);font:inherit;font-size:10px;display:flex;flex-direction:column;align-items:center;gap:3px;padding:2px 0}
+nav button svg{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+nav button.on{color:var(--op)}
+footer{text-align:center;font-size:12px;color:#5d5d61;padding:6px 0 2px;flex-shrink:0}
 </style></head><body>
-<header><span>Ma calculatrice</span><button id="clr">Effacer l'historique</button></header>
-<div id="hist"></div>
-<div id="expr"></div>
-<div id="out">0</div>
-<div id="keys"></div>
+<main>
+
+<section id="t-calc" class="on">
+ <header><span>Ma calculatrice</span><button id="clr">Effacer l'historique</button></header>
+ <div id="hist"></div><div id="expr"></div><div id="out">0</div><div id="keys"></div>
+</section>
+
+<section id="t-fin" class="scroll">
+ <h1>Financière</h1><p class="sub">Projection d'épargne, intérêts composés chaque mois, versement à la fin du mois.</p>
+ <div class="card"><h2>Tes données</h2>
+  <div class="row"><label>Type de compte</label><select data-k="f_type"><option>REER</option><option>CELI</option><option selected>Non enregistré</option></select></div>
+  <div class="row"><label>Capital initial ($)</label><input data-k="f_cap" inputmode="decimal" value="10000"></div>
+  <div class="row"><label>Versement mensuel ($)</label><input data-k="f_vers" inputmode="decimal" value="200"></div>
+  <div class="row"><label>Taux annuel (%)</label><input data-k="f_taux" inputmode="decimal" value="5"></div>
+  <div class="row"><label>Durée (années, 1 à 40)</label><input data-k="f_ans" inputmode="numeric" value="10"></div>
+  <div class="row"><label>Versements indexés ?</label><div class="seg" data-k="f_idxon"><button>Oui</button><button class="on">Non</button></div></div>
+  <div class="row" id="r_idx"><label>Indexation annuelle (%)</label><input data-k="f_idx" inputmode="decimal" value="2"></div>
+  <div class="row"><label>Imposable ?</label><div class="seg" data-k="f_impon"><button>Oui</button><button class="on">Non</button></div></div>
+  <div class="row" id="r_imp"><label>Taux d'imposition des gains (%)</label><input data-k="f_imp" inputmode="decimal" value="50"></div>
+ </div>
+ <div class="card"><h2>Résultat</h2>
+  <div class="row"><label>Compte</label><span class="v" id="o_type"></span></div>
+  <div class="row big"><label>Valeur finale</label><span class="v" id="o_fin"></span></div>
+  <div class="row"><label>Total investi</label><span class="v" id="o_inv"></span></div>
+  <div class="row"><label>Intérêts gagnés</label><span class="v" id="o_int"></span></div>
+  <div class="row"><label>Impôt estimé sur les gains</label><span class="v" id="o_imp"></span></div>
+  <div class="row net"><label>Valeur nette après impôt</label><span class="v" id="o_net"></span></div>
+ </div>
+ <p class="note">Estimation seulement : les rendements réels varient.</p>
+ <div class="card"><h2>Évolution de l'épargne</h2><div class="chart" id="chart"></div><div class="axis" id="axis"></div>
+  <div class="leg"><span><b style="background:var(--blue)"></b>Total investi</span><span><b style="background:var(--op)"></b>Intérêts</span></div></div>
+ <div class="card"><h2>Année par année</h2><table><thead><tr><th>Année</th><th>Versement/mois</th><th>Investi</th><th>Solde</th></tr></thead><tbody id="tab"></tbody></table></div>
+</section>
+
+<section id="t-gain" class="scroll">
+ <h1>Gain en capital</h1><p class="sub">Règles canadiennes, calcul simplifié.</p>
+ <div class="card"><h2>Tes données</h2>
+  <div class="row"><label>Prix d'achat ($)</label><input data-k="g_ach" inputmode="decimal" value="300000"></div>
+  <div class="row"><label>Juste valeur marchande ($)</label><input data-k="g_jvm" inputmode="decimal" value="500000"></div>
+  <div class="row"><label>Taux d'inclusion (%)</label><input data-k="g_inc" inputmode="decimal" value="50"></div>
+  <div class="row"><label>Taux d'imposition marginal (%)</label><input data-k="g_marg" inputmode="decimal" value="50"></div>
+  <div class="row"><label>Pourcentage loué (%)</label><input data-k="g_loue" inputmode="decimal" value="100"></div>
+ </div>
+ <div class="card"><h2>Résultat</h2>
+  <div class="row"><label>Gain total</label><span class="v" id="g1"></span></div>
+  <div class="row"><label id="g2l">Partie louée</label><span class="v" id="g2"></span></div>
+  <div class="row"><label id="g3l">Montant imposable</label><span class="v" id="g3"></span></div>
+  <div class="row big"><label id="g4l">Impôt estimé</label><span class="v" id="g4"></span></div>
+ </div>
+ <div class="card"><h2>Projections</h2>
+  <div class="row"><label>Prise de valeur par année (%)</label><input data-k="g_hyp" inputmode="decimal" value="3"></div>
+  <div class="row"><label>Dans 10 ans</label><span class="v" id="p10"></span></div>
+  <div class="row"><label>Dans 20 ans</label><span class="v" id="p20"></span></div>
+  <div class="row"><label>Dans 30 ans</label><span class="v" id="p30"></span></div>
+  <div class="row"><label>Dans combien d'années ?</label><input data-k="g_n" inputmode="numeric" value="15"></div>
+  <div class="row big"><label>Gain projeté</label><span class="v" id="pn"></span></div>
+ </div>
+ <p class="note">Estimation seulement : à valider avec les règles fiscales en vigueur.</p>
+</section>
+
+<section id="t-conv" class="scroll">
+ <h1>Conversion</h1><p class="sub">Poids, longueur et température.</p>
+ <div class="card"><h2>Convertir</h2>
+  <div class="row"><label>Type</label><div class="seg" data-k="c_type" style="width:62%"><button class="on">Poids</button><button>Longueur</button><button>Temp.</button></div></div>
+  <div class="row"><label>Valeur</label><input data-k="c_val" inputmode="decimal" value="75"></div>
+  <div class="row"><label>De</label><select id="c_de"></select></div>
+  <div class="row"><label>Vers</label><select id="c_vers"></select></div>
+  <div class="row big"><label>Résultat</label><span class="v" id="c_out"></span></div>
+ </div>
+ <p class="note" id="c_inv"></p>
+</section>
+
+<section id="t-imc" class="scroll">
+ <h1>IMC</h1><p class="sub">Indice de masse corporelle, catégories de l'OMS pour les adultes.</p>
+ <div class="card"><h2>Tes données</h2>
+  <div class="row"><label>Système</label><div class="seg" data-k="i_sys"><button class="on">kg, cm</button><button>lb, pi</button></div></div>
+  <div class="row"><label id="i_pl">Poids (kg)</label><input data-k="i_p" inputmode="decimal" value="75"></div>
+  <div class="row"><label id="i_tl">Taille (cm)</label><input data-k="i_t" inputmode="decimal" value="175"></div>
+  <div class="row" id="r_po"><label>Pouces</label><input data-k="i_po" inputmode="decimal" value="0"></div>
+ </div>
+ <div class="card"><div class="bmi" id="i_val"></div><div class="bmicat" id="i_cat"></div></div>
+ <p class="note">Moins de 18,5 : poids insuffisant · 18,5 à 24,9 : normal · 25 à 29,9 : surpoids · 30 et plus : obésité.</p>
+</section>
+
+</main>
+<nav id="nav">
+ <button data-t="t-calc" class="on"><svg viewBox="0 0 24 24"><rect x="5" y="2.5" width="14" height="19" rx="3"/><path d="M8 7h8M8.5 12h.01M12 12h.01M15.5 12h.01M8.5 16h.01M12 16h.01M15.5 16h.01"/></svg>Calculatrice</button>
+ <button data-t="t-fin"><svg viewBox="0 0 24 24"><path d="M3 20h18M6 16v-4M10 16V9M14 16v-6M18 16V5"/></svg>Financière</button>
+ <button data-t="t-gain"><svg viewBox="0 0 24 24"><path d="M3 11l9-7 9 7M5 10v10h14V10M10 20v-6h4v6"/></svg>Gain capital</button>
+ <button data-t="t-conv"><svg viewBox="0 0 24 24"><path d="M4 8h14l-3-3M20 16H6l3 3"/></svg>Conversion</button>
+ <button data-t="t-imc"><svg viewBox="0 0 24 24"><circle cx="12" cy="5" r="2.2"/><path d="M12 8v7M7 10h10M9.5 21l2.5-6 2.5 6"/></svg>IMC</button>
+</nav>
 <footer>par Mouloud</footer>
 <script>
 {
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const store=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){}};
+/* onglets */
+function tab(id){$$('section').forEach(s=>s.classList.toggle('on',s.id===id));$$('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.t===id));store('calc-tab',id)}
+$('#nav').addEventListener('click',e=>{const b=e.target.closest('button');if(b)tab(b.dataset.t)});
+/* ---------- calculatrice ---------- */
 const K=[['AC','f'],['±','f'],['%','f'],['÷','o'],['7'],['8'],['9'],['×','o'],['4'],['5'],['6'],['−','o'],['1'],['2'],['3'],['+','o'],['0','z'],[','],['=','o']];
-const keys=document.getElementById('keys'),out=document.getElementById('out'),ex=document.getElementById('expr'),hi=document.getElementById('hist');
+const keys=$('#keys'),out=$('#out'),ex=$('#expr'),hi=$('#hist');
 keys.innerHTML=K.map(([k,c])=>`<button class="${c||''}" data-k="${k}">${k}</button>`).join('');
 let cur='0',acc=null,op=null,fresh=false,hist=[];
-try{hist=JSON.parse(localStorage.getItem('calc-hist')||'[]')}catch(e){}
-const fmt=n=>{if(!isFinite(n))return'Erreur';let s=String(+n.toPrecision(12));return s.replace('.',',')};
-const num=s=>parseFloat(s.replace(',','.'));
+try{hist=JSON.parse(store('calc-hist')||'[]')}catch(e){}
+const fmt=n=>{if(!isFinite(n))return'Erreur';return String(+n.toPrecision(12)).replace('.',',')};
+const num=s=>parseFloat(String(s).replace(/\s/g,'').replace(',','.'));
 const calc=(a,b,o)=>o==='+'?a+b:o==='−'?a-b:o==='×'?a*b:b===0?NaN:a/b;
 function show(){out.textContent=cur;ex.textContent=acc!==null&&op?fmt(acc)+' '+op:'';
- document.querySelectorAll('.o').forEach(b=>b.classList.toggle('on',b.dataset.k===op&&fresh));
+ $$('#keys .o').forEach(b=>b.classList.toggle('on',b.dataset.k===op&&fresh));
  keys.querySelector('[data-k="AC"]').textContent=cur!=='0'&&!fresh?'C':'AC';
  hi.innerHTML='';hist.slice(-8).forEach(h=>{const d=document.createElement('div');d.textContent=h;hi.appendChild(d)})}
-function save(){try{localStorage.setItem('calc-hist',JSON.stringify(hist.slice(-30)))}catch(e){}}
+function save(){store('calc-hist',JSON.stringify(hist.slice(-30)))}
 function press(k){
  if(/^\d$/.test(k)){if(fresh||cur==='0'||cur==='Erreur'){cur=k;fresh=false}else if(cur.replace(/[^\d]/g,'').length<12)cur+=k}
  else if(k===','){if(fresh||cur==='Erreur'){cur='0,';fresh=false}else if(!cur.includes(','))cur+=','}
@@ -58,8 +191,66 @@ function press(k){
  else{if(op&&acc!==null&&!fresh){acc=calc(acc,num(cur),op);cur=fmt(acc)}else acc=num(cur);op=k;fresh=true}
  show()}
 keys.addEventListener('click',e=>{const b=e.target.closest('button');if(b)press(b.textContent)});
-document.getElementById('clr').addEventListener('click',()=>{hist=[];save();show()});
-addEventListener('keydown',e=>{const m={'*':'×','/':'÷','-':'−','+':'+','Enter':'=','=':'=','.':',',',':',','%':'%','Escape':'AC','Backspace':'C'};const k=/^\d$/.test(e.key)?e.key:m[e.key];if(k)press(k==='C'&&(cur==='0'||fresh)?'AC':k)});
+$('#clr').addEventListener('click',()=>{hist=[];save();show()});
+addEventListener('keydown',e=>{if(!$('#t-calc').classList.contains('on')||e.target.tagName==='INPUT')return;const m={'*':'×','/':'÷','-':'−','+':'+','Enter':'=','=':'=','.':',',',':',','%':'%','Escape':'AC','Backspace':'C'};const k=/^\d$/.test(e.key)?e.key:m[e.key];if(k)press(k==='C'&&(cur==='0'||fresh)?'AC':k)});
 show();
+/* ---------- champs mémorisés ---------- */
+const $m=n=>isFinite(n)?n.toLocaleString('fr-CA',{minimumFractionDigits:2,maximumFractionDigits:2})+' $':'—';
+const $0=n=>isFinite(n)?Math.round(n).toLocaleString('fr-CA')+' $':'—';
+const val=k=>{const el=$(`[data-k="${k}"]`);if(el.classList.contains('seg'))return el.querySelector('.on').textContent;if(el.tagName==='SELECT')return el.value;return num(el.value)};
+$$('[data-k]').forEach(el=>{const k=el.dataset.k,s=store('calc-'+k);
+ if(el.classList.contains('seg')){if(s)el.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.textContent===s));
+  el.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;el.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));store('calc-'+k,b.textContent);upd()})}
+ else{if(s!==null)el.value=s;el.addEventListener('input',()=>{store('calc-'+k,el.value);upd()})}});
+/* ---------- financière ---------- */
+function fin(){
+ const cap=val('f_cap')||0,v=val('f_vers')||0,t=(val('f_taux')||0)/100,n=Math.min(40,Math.max(1,Math.round(val('f_ans')||1)));
+ const idxOn=val('f_idxon')==='Oui',idx=idxOn?(val('f_idx')||0)/100:0,impOn=val('f_impon')==='Oui',imp=(val('f_imp')||0)/100;
+ $('#r_idx').classList.toggle('dim',!idxOn);$('#r_imp').classList.toggle('dim',!impOn);
+ const r=t/12,g=Math.pow(1+r,12),fac=r===0?12:(g-1)/r;
+ let inv=cap,sol=cap,rows=[];
+ for(let k=1;k<=n;k++){const vk=v*Math.pow(1+idx,k-1);inv+=12*vk;sol=sol*g+vk*fac;rows.push([k,vk,inv,sol])}
+ const gains=sol-inv,tax=impOn?Math.max(gains,0)*imp:0;
+ $('#o_type').textContent=val('f_type');$('#o_fin').textContent=$m(sol);$('#o_inv').textContent=$m(inv);
+ $('#o_int').textContent=$m(gains);$('#o_imp').textContent=$m(tax);$('#o_net').textContent=$m(sol-tax);
+ $('#tab').innerHTML=rows.map(([k,vk,i,s])=>`<tr><td>${k}</td><td>${$0(vk)}</td><td>${$0(i)}</td><td>${$0(s)}</td></tr>`).join('');
+ const pts=n<=10?rows:Array.from({length:10},(_,i)=>rows[Math.round(n*(i+1)/10)-1]);
+ const mx=Math.max(...pts.map(p=>p[3]),1);
+ $('#chart').innerHTML=pts.map(p=>{const a=Math.max(0,Math.min(p[2],p[3])),b=Math.max(0,p[3]-p[2]);return `<div style="height:${p[3]/mx*100}%"><i style="flex:${a};background:var(--blue)"></i><i style="flex:${b};background:var(--op)"></i></div>`}).join('');
+ $('#axis').innerHTML=pts.map(p=>`<span>${p[0]}</span>`).join('')}
+/* ---------- gain en capital ---------- */
+function gain(){
+ const a=val('g_ach')||0,j=val('g_jvm')||0,inc=(val('g_inc')||0)/100,m=(val('g_marg')||0)/100,l=(val('g_loue')||0)/100,h=(val('g_hyp')||0)/100,nn=val('g_n')||0;
+ const g1=j-a,g2=g1*l,g3=g2*inc,g4=Math.max(g3,0)*m;
+ $('#g1').textContent=$m(g1);$('#g2').textContent=$m(g2);$('#g3').textContent=$m(g3);$('#g4').textContent=$m(g4);
+ const p=x=>$m(j*Math.pow(1+h,x)-a);
+ $('#g2l').textContent=`Partie louée (${Math.round(l*100)} %)`;$('#g3l').textContent=`Montant imposable (${Math.round(inc*100)} %)`;$('#g4l').textContent=`Impôt estimé (${Math.round(m*100)} %)`;
+ $('#p10').textContent=p(10);$('#p20').textContent=p(20);$('#p30').textContent=p(30);$('#pn').textContent=p(nn)}
+/* ---------- conversion ---------- */
+const U={Poids:{kg:1,lb:.45359237,g:.001,oz:.028349523125},Longueur:{m:1,km:1000,cm:.01,po:.0254,pi:.3048,mi:1609.344},'Temp.':{'°C':0,'°F':0,K:0}};
+let lastType=null;
+function conv1(x,de,vers,ty){if(ty==='Temp.'){const c=de==='°C'?x:de==='°F'?(x-32)*5/9:x-273.15;return vers==='°C'?c:vers==='°F'?c*9/5+32:c+273.15}return x*U[ty][de]/U[ty][vers]}
+function conv(){
+ const ty=val('c_type'),de=$('#c_de'),ve=$('#c_vers');
+ if(ty!==lastType){const u=Object.keys(U[ty]),o=u.map(x=>`<option>${x}</option>`).join('');de.innerHTML=o;ve.innerHTML=o;
+  de.value=store('calc-c_de_'+ty)||u[0];ve.value=store('calc-c_vers_'+ty)||u[1];lastType=ty}
+ store('calc-c_de_'+ty,de.value);store('calc-c_vers_'+ty,ve.value);
+ const x=val('c_val'),r=conv1(x,de.value,ve.value,ty),f=n=>(+n.toPrecision(10)).toLocaleString('fr-CA',{maximumFractionDigits:4});
+ $('#c_out').textContent=isFinite(r)?f(r)+' '+ve.value:'—';
+ const ri=conv1(x,ve.value,de.value,ty);$('#c_inv').textContent=isFinite(ri)?`Sens inverse : ${f(x)} ${ve.value} = ${f(ri)} ${de.value}`:''}
+$('#c_de').addEventListener('change',upd);$('#c_vers').addEventListener('change',upd);
+/* ---------- IMC ---------- */
+function imc(){
+ const imp=val('i_sys')==='lb, pi';$('#r_po').classList.toggle('dim',!imp);
+ $('#i_pl').textContent=imp?'Poids (lb)':'Poids (kg)';$('#i_tl').textContent=imp?'Taille (pieds)':'Taille (cm)';
+ const p=val('i_p'),t=val('i_t'),po=val('i_po')||0;
+ const kg=imp?p*.45359237:p,m=imp?(t*12+po)*.0254:t/100,b=kg/(m*m);
+ if(!isFinite(b)||b<=0){$('#i_val').textContent='—';$('#i_cat').textContent='Vérifie les valeurs entrées.';return}
+ $('#i_val').textContent=b.toFixed(1).replace('.',',');
+ const [c,col]=b<18.5?['Poids insuffisant','var(--op)']:b<25?['Poids normal','var(--ok)']:b<30?['Surpoids','var(--op)']:b<35?['Obésité, classe I','var(--bad)']:b<40?['Obésité, classe II','var(--bad)']:['Obésité, classe III','var(--bad)'];
+ $('#i_cat').textContent=c;$('#i_cat').style.color=col;$('#i_val').style.color=col}
+function upd(){fin();gain();conv();imc()}
+upd();
+const t0=store('calc-tab');if(t0&&$('#'+t0))tab(t0);
 }
 </script></body></html>
